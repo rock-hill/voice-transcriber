@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.groq.com https://api.openai.com; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.groq.com https://api.openai.com;">
+  <title>Voice Transcriber</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- メインビュー -->
+  <div class="window" id="main-view">
+    <div class="titlebar">
+      <span class="titlebar-title">🎙 Voice Transcriber</span>
+      <div class="titlebar-actions">
+        <button class="icon-btn" id="btn-settings" title="設定">⚙</button>
+        <button class="icon-btn" id="btn-close" title="閉じる">✕</button>
+      </div>
+    </div>
+
+    <div class="transcript-area" id="transcript"></div>
+    <div class="error-banner" id="error-banner"></div>
+
+    <div class="toolbar">
+      <button class="btn btn-mic" id="btn-mic" title="録音開始 / 停止 (Space)">🎤</button>
+      <button class="btn" id="btn-tidy" title="Claude で整形">✨ 整形</button>
+      <button class="btn" id="btn-summary" title="Claude で要約">📝 要約</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btn-copy" title="コピー">📋</button>
+      <button class="btn" id="btn-clear" title="クリア">🗑</button>
+    </div>
+  </div>
+
+  <!-- 設定パネル（同一ウィンドウ内） -->
+  <div class="window settings-panel hidden" id="settings-view">
+    <div class="titlebar">
+      <span class="titlebar-title">⚙ 設定</span>
+      <div class="titlebar-actions">
+        <button class="icon-btn" id="btn-settings-back" title="戻る">✕</button>
+      </div>
+    </div>
+
+    <div class="settings-body">
+      <!-- STT キー -->
+      <div class="settings-section">
+        <label class="settings-label">
+          STT APIキー
+          <span class="settings-badge free">無料</span>
+        </label>
+        <p class="settings-hint" style="margin-bottom:6px;">
+          <strong>Groq</strong>（推奨・無料）: <a class="link" data-url="https://console.groq.com/keys">console.groq.com</a> で取得（<code>gsk_</code>始まり）<br>
+          OpenAI Whisper も可（<code>sk-</code>始まり）
+        </p>
+        <div class="settings-row">
+          <input type="password" id="stt-key-input" placeholder="gsk_... または sk-..." autocomplete="off">
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="btn-save-stt">保存</button>
+          <button class="btn" id="btn-clear-stt">削除</button>
+        </div>
+        <div class="settings-status" id="stt-status"></div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- 認識精度ヒント -->
+      <div class="settings-section">
+        <label class="settings-label">認識ヒント（固有名詞・専門用語）</label>
+        <p class="settings-hint" style="margin-bottom:6px;">
+          よく使う単語・人名・略語をスペースや読点区切りで入力すると認識率が上がります。<br>
+          例: <code>山田太郎, Claude, プロダクトマネージャー, KPI</code>
+        </p>
+        <div class="settings-row">
+          <textarea id="stt-prompt-input" placeholder="固有名詞、専門用語など..." rows="3"></textarea>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="btn-save-prompt">保存</button>
+          <button class="btn" id="btn-clear-prompt">クリア</button>
+        </div>
+        <div class="settings-status" id="prompt-status"></div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- 自動学習語彙 -->
+      <div class="settings-section">
+        <label class="settings-label">自動学習語彙</label>
+        <p class="settings-hint" style="margin-bottom:6px;">
+          文字起こしのたびにカタカナ語・英単語を自動収集し、次回以降の認識精度を向上させます。
+        </p>
+        <div class="vocab-info">
+          <span id="auto-vocab-count">0 語</span>が蓄積されています
+        </div>
+        <div class="settings-actions">
+          <button class="btn" id="btn-clear-vocab">語彙をリセット</button>
+        </div>
+        <div class="settings-status" id="vocab-status"></div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- Claude キー -->
+      <div class="settings-section">
+        <label class="settings-label">Claude APIキー（整形・要約）</label>
+        <div class="settings-row">
+          <input type="password" id="api-key-input" placeholder="sk-ant-..." autocomplete="off">
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="btn-save-key">保存</button>
+          <button class="btn" id="btn-test-key">接続テスト</button>
+          <button class="btn" id="btn-clear-key">削除</button>
+        </div>
+        <div class="settings-status" id="settings-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="speech/WebSpeechEngine.js"></script>
+  <script src="speech/WhisperEngine.js"></script>
+  <script src="speech/index.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

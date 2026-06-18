@@ -1,0 +1,39 @@
+{
+  "name": "voice-transcriber",
+  "version": "1.0.0",
+  "description": "Mac用グローバルショートカット音声文字起こしアプリ",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --inspect",
+    "build": "electron-builder --mac"
+  },
+  "keywords": ["electron", "speech-recognition", "transcription", "macos"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "electron-store": "^8.2.0"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.voice-transcriber.app",
+    "productName": "Voice Transcriber",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": ["dmg", "zip"],
+      "icon": "assets/icon.icns",
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "音声の文字起こしにマイクを使用します。"
+      }
+    },
+    "files": ["src/**/*", "assets/**/*", "package.json"],
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

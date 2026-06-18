@@ -1,0 +1,374 @@
+:root {
+  --bg: rgba(28, 28, 30, 0.94);
+  --surface: rgba(44, 44, 46, 0.95);
+  --border: rgba(255, 255, 255, 0.1);
+  --text: #f2f2f7;
+  --text-dim: #8e8e93;
+  --text-interim: rgba(242, 242, 247, 0.45);
+  --accent: #0a84ff;
+  --accent-red: #ff453a;
+  --accent-green: #30d158;
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-hover: rgba(255, 255, 255, 0.14);
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: rgba(242, 242, 247, 0.94);
+    --surface: rgba(255, 255, 255, 0.95);
+    --border: rgba(0, 0, 0, 0.1);
+    --text: #1c1c1e;
+    --text-dim: #6c6c70;
+    --text-interim: rgba(28, 28, 30, 0.4);
+    --btn-bg: rgba(0, 0, 0, 0.06);
+    --btn-hover: rgba(0, 0, 0, 0.1);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.window {
+  background: var(--bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* タイトルバー（ドラッグ可能） */
+.titlebar {
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.titlebar-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+}
+
+.titlebar-actions {
+  -webkit-app-region: no-drag;
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.icon-btn:hover {
+  background: var(--btn-hover);
+  color: var(--text);
+}
+
+/* テキスト領域 */
+.transcript-area {
+  flex: 1;
+  padding: 10px 14px;
+  overflow-y: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.transcript-area:empty::before {
+  content: 'マイクボタンを押して話しかけてください...';
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.text-final {
+  color: var(--text);
+}
+
+.text-interim {
+  color: var(--text-interim);
+}
+
+/* 操作バー */
+.toolbar {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn {
+  background: var(--btn-bg);
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--btn-hover);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  opacity: 0.85;
+  background: var(--accent);
+}
+
+.btn-mic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 0;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.btn-mic.recording {
+  background: var(--accent-red);
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 69, 58, 0);
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* エラーバナー */
+.error-banner {
+  background: rgba(255, 69, 58, 0.15);
+  border-top: 1px solid rgba(255, 69, 58, 0.3);
+  color: var(--accent-red);
+  font-size: 11px;
+  padding: 5px 12px;
+  display: none;
+  flex-shrink: 0;
+}
+
+.error-banner.show {
+  display: block;
+}
+
+/* トースト */
+.toast {
+  position: fixed;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: rgba(50, 50, 52, 0.95);
+  color: #fff;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  white-space: nowrap;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 設定パネル */
+.settings-panel {
+  display: flex;
+}
+
+.settings-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+.settings-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.settings-badge.free {
+  background: rgba(48, 209, 88, 0.2);
+  color: var(--accent-green);
+}
+
+.link {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.link:hover { text-decoration: underline; }
+
+code {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  background: var(--btn-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.settings-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: block;
+}
+
+.settings-row input[type="password"],
+.settings-row input[type="text"],
+.settings-row textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 7px 10px;
+  outline: none;
+  font-family: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+  resize: vertical;
+}
+
+.settings-row input:focus,
+.settings-row textarea:focus {
+  border-color: var(--accent);
+}
+
+.settings-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-status {
+  font-size: 11px;
+  min-height: 16px;
+  color: var(--text-dim);
+}
+
+.settings-status.ok { color: var(--accent-green); }
+.settings-status.err { color: var(--accent-red); }
+
+.settings-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.vocab-info {
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.vocab-info #auto-vocab-count {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* スクロールバー */
+.transcript-area::-webkit-scrollbar {
+  width: 4px;
+}
+.transcript-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+.transcript-area::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}

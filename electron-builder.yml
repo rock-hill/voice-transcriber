@@ -1,0 +1,27 @@
+appId: com.voice-transcriber.app
+productName: Voice Transcriber
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+    - target: zip
+  icon: assets/icon.icns
+  identity: null  # 未署名（ソース配布用）
+  extendInfo:
+    NSMicrophoneUsageDescription: 音声の文字起こしにマイクを使用します。
+
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+
+directories:
+  output: dist
+
+dmg:
+  title: Voice Transcriber
+  background: null
+  window:
+    width: 500
+    height: 300
